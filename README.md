@@ -37,3 +37,11 @@ Use the header `date,temperature,humidity,rainfall` and 31 to 20,000 consecutive
 - `schema.sql` creates the database and prediction table.
 - `requirements.txt` lists the MySQL driver.
 - `web/` contains the HTML, CSS, and JavaScript.
+
+## Quick start and checks
+
+On Windows, double-click start-server.cmd or run it from PowerShell. Leave the server window open and visit http://127.0.0.1:8000/. You can run predictions before configuring MySQL.
+
+After configuring MySQL, run .\.venv\Scripts\python.exe check-mysql.py to verify database access. Upload data/synthetic-weather.csv to try CSV import.
+
+Run the model and validation tests from this folder with python -B -m unittest discover -s tests.

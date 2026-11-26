@@ -1,87 +1,23 @@
-import heapq
 import json
-import math
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from statistics import fmean, pstdev
 from urllib.parse import urlsplit
+
+from database import recent_predictions, save_prediction
+from model import predict
+from validation import validate_reading
 
 WEB = Path(__file__).resolve().parent / "web"
 STATIC = {
+    "/evaluation.js": ("evaluation.js", "text/javascript; charset=utf-8"),
+    "/csv.js": ("csv.js", "text/javascript; charset=utf-8"),
+    "/api.js": ("api.js", "text/javascript; charset=utf-8"),
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
-LIMITS = ((-90, 65), (0, 100), (0, 10000))
-
-
-def validate_reading(values):
-    if not isinstance(values, list) or len(values) != 3:
-        raise ValueError("Supply temperature, humidity and rainfall.")
-    for value, (low, high) in zip(values, LIMITS):
-        if type(value) not in (int, float) or not low <= value <= high:
-            raise ValueError("A weather reading is outside its allowed range.")
-    return values
-
-
-def predict(observation, readings):
-    previous = readings[:-1]
-    scales = [pstdev(column) or 1 for column in zip(*previous)]
-
-    def distance(index):
-        return sum(((value - target) / scale) ** 2
-                   for value, target, scale in zip(previous[index], observation, scales))
-
-    nearest = heapq.nsmallest(5, range(len(previous)), key=distance)
-    weights = [1 / (0.1 + math.sqrt(distance(index))) for index in nearest]
-    total = sum(weights)
-    return [sum(readings[index + 1][column] * weight
-                for index, weight in zip(nearest, weights)) / total
-            for column in range(3)]
-
-
-def connect():
-    import mysql.connector
-
-    return mysql.connector.connect(
-        host=os.getenv("WEATHER_DB_HOST", "127.0.0.1"),
-        port=int(os.getenv("WEATHER_DB_PORT", "3306")),
-        user=os.getenv("WEATHER_DB_USER", "weather_app"),
-        password=os.getenv("WEATHER_DB_PASSWORD", ""),
-        database=os.getenv("WEATHER_DB_NAME", "weather_prediction"),
-        connection_timeout=5,
-    )
-
-
-def save_prediction(source, observation, prediction):
-    with connect() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                """INSERT INTO predictions
-                   (dataset_name, temperature, humidity, rainfall,
-                    predicted_temperature, predicted_humidity, predicted_rainfall)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s)""",
-                (source, *observation, *prediction),
-            )
-        connection.commit()
-
-
-def recent_predictions():
-    with connect() as connection:
-        with connection.cursor(dictionary=True) as cursor:
-            cursor.execute(
-                """SELECT dataset_name, predicted_temperature, predicted_humidity,
-                          predicted_rainfall, created_at
-                   FROM predictions ORDER BY id DESC LIMIT 10"""
-            )
-            results = cursor.fetchall()
-    for row in results:
-        row["created_at"] = row["created_at"].isoformat(sep=" ", timespec="seconds")
-    return results
-
-
 class Handler(BaseHTTPRequestHandler):
     def send_content(self, status, content_type, body):
         self.send_response(status)
@@ -164,3 +100,4 @@ if __name__ == "__main__":
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+

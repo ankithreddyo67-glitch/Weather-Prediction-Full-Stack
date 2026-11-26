@@ -1,4 +1,4 @@
-from server import connect
+from database import connect
 
 
 def main():
@@ -17,3 +17,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
