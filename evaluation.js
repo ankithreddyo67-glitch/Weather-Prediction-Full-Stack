@@ -15,4 +15,3 @@ function makeModel(training) {
     return units.map((_, i) => nearest.reduce((sum, row, j) => sum + row.y[i] * weights[j], 0)/total);
   };
 }
-

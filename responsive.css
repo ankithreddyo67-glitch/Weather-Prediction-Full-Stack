@@ -1,0 +1,2 @@
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{padding:24px}}@media(max-width:385px){.metrics{grid-template-columns:1fr}}
+.history{margin-top:20px}.table-scroll{overflow-x:auto}.history td:last-child{white-space:nowrap}

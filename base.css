@@ -1,0 +1,1 @@
+:root{font-family:system-ui,sans-serif;color:#132c28;background:#f4f6ef;--green:#124c40;--line:#d9e3da}*{box-sizing:border-box}body{margin:0}header{background:#102e29;color:#e9f7db;padding:20px max(5%,calc((100% - 1120px)/2));font-weight:750;white-space:nowrap}main{max-width:1170px;margin:auto;padding:28px 24px 48px}
