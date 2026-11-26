@@ -1,4 +1,3 @@
-
 'use strict';
 const $ = id => document.getElementById(id);
 const inputs = ['temp', 'humidity', 'rain'].map($);
@@ -13,6 +12,7 @@ const demo = Array.from({length: 120}, (_, i) => ({
     Math.max(0, 9*Math.sin(i/3) - 6*Math.cos(i/9) - 3)].map(x => Number(fmt(x)))
 }));
 let rows, pairs, name;
+
 let forecastAttempt = 0;
 const submit = $('forecast').querySelector('button[type=submit], button:not([type])');
 
@@ -48,7 +48,6 @@ async function predict(event) {
     if (attempt === forecastAttempt) submit.disabled = false;
   }
 }
-
 function useLatest() {
   inputs.forEach((input,i) => {input.value = rows.at(-1).values[i];});
   predict();
@@ -132,5 +131,3 @@ load(demo,'Synthetic demo data');
 
 
 refreshHistory();
-
-

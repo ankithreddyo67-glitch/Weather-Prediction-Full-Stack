@@ -4,7 +4,6 @@ async function api(path, options) {
   if (!response.ok) throw new Error(result.error || 'The server could not complete the request.');
   return result;
 }
-
 async function refreshHistory() {
   const status = $('historyStatus');
   try {
@@ -26,5 +25,3 @@ async function refreshHistory() {
     status.textContent = error.message;
   }
 }
-
-
