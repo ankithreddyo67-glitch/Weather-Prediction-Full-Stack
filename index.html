@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weather Prediction Lab</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body><header>Weather Prediction Lab</header><main>
+<section class="hero"><h1>Rainfall, Temperature &amp; Humidity Prediction</h1><p>Estimate tomorrow’s conditions from a daily observation and historical weather data.</p></section>
+<div class="layout"><section class="panel"><h2>Today’s observation</h2><form id="forecast"><div class="fields">
+<label>Temperature (°C)<input id="temp" type="number" min="-90" max="65" step="any" required></label>
+<label>Humidity (%)<input id="humidity" type="number" min="0" max="100" step="any" required></label>
+<label>Rainfall (mm)<input id="rain" type="number" min="0" max="10000" step="any" required></label>
+</div><div class="actions"><button>Predict tomorrow</button><button type="button" class="secondary" id="latest">Use latest row</button></div></form>
+<hr><h2>Training data</h2><label for="upload">Upload daily weather CSV</label><input id="upload" type="file" accept=".csv,text/csv"><p id="uploadStatus" class="muted" role="status"></p>
+<details><summary>CSV format</summary><p><code>date,temperature,humidity,rainfall</code></p><p class="muted">Use one location and at least 31 consecutive daily rows. Dates must be YYYY-MM-DD. Use daily mean °C, daily mean relative humidity %, and total rainfall in mm.</p></details>
+<div class="actions"><button class="secondary" id="sample">Download sample CSV</button><button class="secondary" id="reset">Reset to demo</button></div></section>
+<section class="panel"><h2>Next-day prediction</h2><p class="muted overview" id="source"></p><div class="metrics" aria-live="polite">
+<div class="metric"><span>Rainfall</span><strong id="pRain">—</strong></div><div class="metric"><span>Temperature</span><strong id="pTemp">—</strong></div><div class="metric"><span>Humidity</span><strong id="pHumidity">—</strong></div></div><p id="predictionNote" class="muted" role="status"></p>
+<hr><h2>Recent observed rainfall</h2><div class="strip" id="chart" aria-hidden="true"></div><p class="muted" id="chartCaption"></p>
+<hr><h2>Model evaluation</h2><p id="split" class="muted"></p><table><thead><tr><th scope="col">Mean absolute error</th><th scope="col">Model</th><th scope="col">Same-day baseline</th></tr></thead><tbody id="scores"></tbody></table>
+<details style="margin-top:16px"><summary>How the model works</summary><p class="muted">The model finds the five historical observations closest to your input after scaling each variable. It averages their next-day readings, giving closer matches more weight. Evaluation holds out the most recent 20% of next-day pairs. The baseline uses today’s reading as tomorrow’s estimate.</p></details></section></div><section class="panel history"><h2>Saved prediction history</h2><p id="historyStatus" role="status" class="muted"></p><div class="table-scroll"><table><thead><tr><th scope="col">Dataset</th><th scope="col">Temperature</th><th scope="col">Humidity</th><th scope="col">Rainfall</th><th scope="col">Saved at (server time)</th></tr></thead><tbody id="historyRows"></tbody></table></div></section></main>
+<script src="csv.js"></script><script src="evaluation.js"></script><script src="api.js"></script><script src="app.js"></script></body></html>
+
+
+
