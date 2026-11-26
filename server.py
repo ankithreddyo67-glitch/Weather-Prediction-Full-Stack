@@ -43,7 +43,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {"records": records})
         elif path in STATIC:
             name, content_type = STATIC[path]
-            self.send_content(200, content_type, (WEB / name).read_bytes())
+            asset = WEB / name
+            if not asset.is_file():
+                self.send_json(404, {"error": "Copy the web folder from the full project beside server.py to open the dashboard."})
+                return
+            self.send_content(200, content_type, asset.read_bytes())
         else:
             self.send_json(404, {"error": "Page not found."})
 
@@ -92,12 +96,32 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, {"prediction": result, "saved": save})
 
 
-if __name__ == "__main__":
-    port = int(os.getenv("WEATHER_PORT", "8000"))
-    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
-        print(f"Weather Prediction System at http://127.0.0.1:{port}", flush=True)
+def main():
+    try:
+        port = int(os.getenv("WEATHER_PORT", "8000"))
+        if not 1 <= port <= 65535:
+            raise ValueError
+    except ValueError:
+        print("WEATHER_PORT must be a number from 1 to 65535.", flush=True)
+        return 1
+
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as error:
+        print(f"Could not start the server on 127.0.0.1:{port}: {error}", flush=True)
+        print("If the port is in use, set WEATHER_PORT to an unused port and retry.", flush=True)
+        return 1
+
+    with server:
+        print(f"Open http://127.0.0.1:{port}/ in Chrome or Edge.", flush=True)
+        print("Keep this window open. Press Ctrl+C to stop the server.", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 
